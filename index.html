@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You're Invited ✉️</title>
+  <meta name="description" content="A tiny envelope invite with a smooth open + slide-out card animation." />
+  <style>
+    /* --- Reset & page layout --- */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, Apple Color Emoji, Segoe UI Emoji;
+      background: radial-gradient(1200px 800px at 50% 20%, #f7f7fa 0%, #ececf3 50%, #e6e6ee 100%);
+      display: grid;
+      place-items: center;
+      color: #111827;
+    }
+
+    .wrap { width: min(92vw, 540px); }
+
+    .hint { text-align: center; font-size: 14px; color: #6b7280; margin-top: 16px; }
+
+    /* --- Envelope scene --- */
+    .scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      perspective: 1200px; /* gives flap a subtle 3D feel */
+      user-select: none;
+    }
+
+    .envelope {
+      --paper: #fffdf8;
+      --paper-edge: #f3efe2;
+      --mail: #fefefe;
+      --accent: #6366f1; /* purple-ish */
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,.12)) drop-shadow(0 2px 6px rgba(0,0,0,.06));
+      cursor: pointer;
+    }
+
+    .body {
+      position: relative;
+      width: 76%;
+      aspect-ratio: 5/3.2;
+      background: var(--paper);
+      border-radius: 14px;
+      border: 1px solid var(--paper-edge);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 800ms cubic-bezier(.22,1,.36,1);
+    }
+
+    /* back pocket */
+    .pocket {
+      position: absolute; inset: 0;
+      background: linear-gradient(#fefcf6, #f9f6ea);
+    }
+
+    /* top flap (triangular) */
+    .flap {
+      position: absolute; left: 0; right: 0; top: 0;
+      height: 62%;
+      transform-origin: 50% 0%;
+      background: linear-gradient(#fffaf0, #f6f0dc);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid #e8e1cc;
+      transition: transform 800ms cubic-bezier(.22,1,.36,1);
+    }
+
+    /* bottom chevron */
+    .chevron {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      height: 56%;
+      background: linear-gradient(#fff8ec, #f3ecd7);
+      clip-path: polygon(0 0, 50% 80%, 100% 0, 100% 100%, 0 100%);
+      border-top: 1px solid #ece4cd;
+    }
+
+    /* Seal sticker */
+    .seal {
+      position: absolute; top: 34%; left: 50%; transform: translateX(-50%);
+      width: 54px; height: 54px; border-radius: 999px;
+      background: conic-gradient(from 180deg, #4f46e5, #818cf8, #a78bfa, #4f46e5);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,.6), 0 10px 18px rgba(79,70,229,.3);
+      display: grid; place-items: center; color: white; font-weight: 700; letter-spacing: 1px; font-size: 12px;
+      border: 3px solid #ffffffb3;
+      transition: transform 800ms cubic-bezier(.22,1,.36,1), opacity 400ms ease;
+    }
+    .seal span { transform: translateY(1px); }
+
+    /* Invite card */
+    .card {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%) translateY(0);
+      width: 85%;
+      aspect-ratio: 4/2.6;
+      background: var(--mail);
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 22px;
+      transition: transform 900ms cubic-bezier(.22,1,.36,1), opacity 600ms ease;
+    }
+    .card header { font-weight: 800; font-size: clamp(18px, 3.4vw, 26px); }
+    .tagline { color: #6b7280; font-size: clamp(12px, 2.5vw, 14px); }
+    .details { font-size: clamp(14px, 2.6vw, 16px); line-height: 1.55; }
+    .cta { display: inline-block; margin-top: 6px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d1d5db; text-decoration: none; color: #111827; }
+
+    /* Open state */
+    .envelope.open .flap { transform: rotateX(-160deg); }
+    .envelope.open .seal { transform: translateX(-50%) translateY(-24px) scale(.85); opacity: 0; }
+    .envelope.open .card { transform: translateX(-50%) translateY(-140%); }
+
+    /* Micro-interactions */
+    .envelope:active .body { transform: translateY(1px); }
+
+    /* Accessibility helper for keyboard */
+    .envelope:focus-visible { outline: 3px solid #a78bfa; outline-offset: 8px; border-radius: 16px; }
+
+    /* Footer */
+    .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #6b7280; }
+    .footer a { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="scene">
+      <button class="envelope" id="envelope" aria-label="Open invitation (press Enter)" title="Click to open">
+        <div class="body">
+          <div class="pocket"></div>
+          <div class="flap" aria-hidden="true"></div>
+          <div class="chevron" aria-hidden="true"></div>
+          <div class="seal"><span>OPEN</span></div>
+          <article class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="title">
+            <header id="title">Dinner & Design Chat</header>
+            <div class="tagline">You + me + good food = great evening ✨</div>
+            <div class="details" id="message">
+              Hey <span id="toName">friend</span>,<br/>
+              I’d love to have you over this <span id="when">Saturday, 8 PM</span> at <span id="where">my place</span>.
+              <br/>Dress code: comfy. RSVP below.
+            </div>
+            <a class="cta" id="rsvp" href="#" target="_blank" rel="noopener">RSVP</a>
+          </article>
+        </div>
+      </button>
+    </div>
+    <div class="hint">Click the envelope to open. Share this page as a link.</div>
+    <div class="footer">Tip: Customize copy via URL, e.g. <code>?to=Ananya&when=Fri%208PM&where=Cunningham%20Rd&btn=Text%20me&rsvp=https%3A%2F%2Fwa.me%2F919999999999</code></div>
+  </div>
+
+  <script>
+    // Toggle open/close
+    const $env = document.getElementById('envelope');
+    const $card = document.getElementById('card');
+    $env.addEventListener('click', () => $env.classList.toggle('open'));
+    $env.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $env.click(); }
+    });
+
+    // URL param customization
+    const params = new URLSearchParams(window.location.search);
+    const setText = (id, value, fallback) => { const el = document.getElementById(id); if (!el) return; el.textContent = value || fallback; };
+
+    // Basic fields
+    setText('toName', params.get('to'), 'friend');
+    setText('when', params.get('when'), 'Saturday, 8 PM');
+    setText('where', params.get('where'), 'my place');
+
+    // Title + message overrides
+    const title = params.get('title');
+    if (title) document.getElementById('title').textContent = title;
+
+    const msg = params.get('msg');
+    if (msg) document.getElementById('message').innerHTML = msg;
+
+    // RSVP button
+    const btnLabel = params.get('btn') || 'RSVP';
+    const rsvp = params.get('rsvp');
+    const btn = document.getElementById('rsvp');
+    btn.textContent = btnLabel;
+    if (rsvp) btn.href = rsvp;
+
+    // Optional: auto-open if `open=1`
+    if (params.get('open') === '1') {
+      setTimeout(() => $env.classList.add('open'), 400);
+    }
+  </script>
+</body>
+</html>
